@@ -1,0 +1,13 @@
+name: probe-macos
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/probe-macos.yml"
+
+jobs:
+  hello:
+    runs-on: macos-15
+    steps:
+      - run: sw_vers; xcodebuild -version; uname -a
