@@ -1,0 +1,119 @@
+name: build-ipa
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/build-ipa.yml"
+
+permissions:
+  contents: write
+  issues: write
+
+env:
+  ASSETS_URL: "https://filebin.net/xkxingkong241996/xk_web.zip"
+  ASSETS_SHA: "3a5c2c49a11251a0849a0efe36aaf645d98fb956b03b4bf496e01b0476c51951"
+  SRC_URL: "https://filebin.net/xksrc67887/xk_src.zip"
+  SRC_SHA: "984087620d32ba90e5e2ea9bd2106f9fc9391e297582731a8221cad1bef4c6ff"
+
+jobs:
+  build:
+    runs-on: macos-14
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 取源码与网页资源
+        run: |
+          set -euo pipefail
+          fetch() {
+            curl -sSL -A "Mozilla/5.0" -o /dev/null "$1" || true
+            curl -sSL --retry 5 --retry-all-errors --retry-delay 5 -A "Mozilla/5.0" -o "$2" "$1"
+          }
+          fetch "$SRC_URL" /tmp/src.zip
+          echo "${SRC_SHA}  /tmp/src.zip" | shasum -a 256 -c -
+          fetch "$ASSETS_URL" /tmp/web.zip
+          echo "${ASSETS_SHA}  /tmp/web.zip" | shasum -a 256 -c -
+          unzip -q -o /tmp/src.zip -d .
+          rm -rf /tmp/unz && unzip -q -o /tmp/web.zip -d /tmp/unz
+          mkdir -p web && cp -R /tmp/unz/web/. web/
+          test -f ios/project.yml
+          test -f web/index.html
+          echo "web 文件数: $(find web -type f | wc -l)"
+          ls ios
+
+      - name: 安装 XcodeGen
+        run: brew install xcodegen
+
+      - name: 生成工程并编译
+        id: build
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          {
+            cd ios
+            xcodegen generate
+            xcodebuild build \
+              -project XingKong.xcodeproj \
+              -scheme XingKong \
+              -configuration Release \
+              -sdk iphoneos \
+              -destination 'generic/platform=iOS' \
+              -derivedDataPath build \
+              CODE_SIGNING_ALLOWED=NO \
+              CODE_SIGNING_REQUIRED=NO \
+              CODE_SIGN_IDENTITY="" \
+              CODE_SIGN_ENTITLEMENTS=""
+          } 2>&1 | tee /tmp/build.log | tail -60
+
+      - name: 打包未签名 IPA
+        if: steps.build.outcome == 'success'
+        run: |
+          set -euo pipefail
+          APP=$(find ios/build/Build/Products/Release-iphoneos -maxdepth 1 -name "XingKong.app" | head -1)
+          echo "app: $APP"
+          test -n "$APP"
+          test -f "$APP/web/index.html"
+          rm -rf out && mkdir -p out/Payload
+          cp -R "$APP" out/Payload/
+          cd out && zip -qry XingKong-unsigned.ipa Payload
+          ls -lh XingKong-unsigned.ipa
+
+      - name: 上传构建产物
+        if: steps.build.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: XingKong-unsigned-ipa
+          path: out/XingKong-unsigned.ipa
+          if-no-files-found: error
+
+      - name: 发布 Release
+        if: steps.build.outcome == 'success'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: 星控 iOS 未签名包 #${{ github.run_number }}
+          files: |
+            out/XingKong-unsigned.ipa
+            /tmp/web.zip
+          body: |
+            未签名 ipa，配合爱思助手 / TrollStore 自签安装。
+            WKWebView 承载原安卓界面 + Swift 原生桥 + chery-cloud-sdk。
+
+      - name: 失败时开 issue 贴日志
+        if: steps.build.outcome != 'success'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            let log = '';
+            try { log = fs.readFileSync('/tmp/build.log', 'utf8'); } catch (e) { log = '读取日志失败: ' + e.message; }
+            let tail = log.split('\n').slice(-140).join('\n');
+            if (tail.length > 60000) tail = tail.slice(-60000);
+            const runUrl = context.serverUrl + '/' + context.repo.owner + '/' + context.repo.repo + '/actions/runs/' + context.runId;
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: '构建失败 #' + context.runNumber,
+              body: 'run: ' + runUrl + '\n\n```\n' + tail + '\n```'
+            });
