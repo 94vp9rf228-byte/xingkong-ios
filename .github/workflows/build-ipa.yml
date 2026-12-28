@@ -2,12 +2,14 @@ name: build-ipa
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "*/20 * * * *"
   push:
     paths:
       - ".github/workflows/build-ipa.yml"
 
 concurrency:
-  group: build-ipa-${{ github.ref }}
+  group: build-ipa
   cancel-in-progress: true
 
 permissions:
@@ -22,8 +24,16 @@ env:
 
 jobs:
   build:
-    runs-on: macos-15-intel
-    timeout-minutes: 45
+    name: build (${{ matrix.label }})
+    runs-on: ${{ matrix.label }}
+    timeout-minutes: 22
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        label:
+          - macos-15-intel
+          - macos-26-intel
     steps:
       - uses: actions/checkout@v4
 
@@ -47,7 +57,6 @@ jobs:
           test -f ios/project.yml
           test -f web/index.html
           echo "web 文件数: $(find web -type f | wc -l)"
-          ls ios
 
       - name: 安装 XcodeGen
         run: brew install xcodegen
@@ -81,16 +90,16 @@ jobs:
           echo "app: $APP"
           test -n "$APP"
           test -f "$APP/web/index.html"
-          rm -rf out && mkdir -p out/Payload
+          rm -rf out && mkdir -p out/Payload out/ipa
           cp -R "$APP" out/Payload/
-          cd out && zip -qry XingKong-unsigned.ipa Payload
-          ls -lh XingKong-unsigned.ipa
+          cd out/ipa && zip -qry ../XingKong-unsigned.ipa ../Payload
+          cd .. && ls -lh XingKong-unsigned.ipa
 
       - name: 上传构建产物
         if: steps.build.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
-          name: XingKong-unsigned-ipa
+          name: XingKong-unsigned-ipa-${{ matrix.label }}
           path: out/XingKong-unsigned.ipa
           if-no-files-found: error
 
@@ -98,11 +107,10 @@ jobs:
         if: steps.build.outcome == 'success'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: build-${{ github.run_number }}
-          name: 星控 iOS 未签名包 #${{ github.run_number }}
+          tag_name: build-${{ github.run_number }}-${{ matrix.label }}
+          name: 星控 iOS 未签名包 #${{ github.run_number }} (${{ matrix.label }})
           files: |
             out/XingKong-unsigned.ipa
-            /tmp/web.zip
           body: |
             未签名 ipa，配合爱思助手 / TrollStore 自签安装。
             WKWebView 承载原安卓界面 + Swift 原生桥 + chery-cloud-sdk。
@@ -114,13 +122,13 @@ jobs:
           script: |
             const fs = require('fs');
             let log = '';
-            try { log = fs.readFileSync('/tmp/build.log', 'utf8'); } catch (e) { log = '读取日志失败: ' + e.message; }
+            try { log = fs.readFileSync('/tmp/build.log', 'utf8'); } catch (e) { log = 'no log: ' + e.message; }
             let tail = log.split('\n').slice(-160).join('\n');
             if (tail.length > 60000) tail = tail.slice(-60000);
             const runUrl = context.serverUrl + '/' + context.repo.owner + '/' + context.repo.repo + '/actions/runs/' + context.runId;
             await github.rest.issues.create({
               owner: context.repo.owner,
               repo: context.repo.repo,
-              title: '构建失败 #' + context.runNumber,
+              title: '构建失败 #' + context.runNumber + ' (' + context.payload.inputs?.label + ')',
               body: 'run: ' + runUrl + '\n\n```\n' + tail + '\n```'
             });
