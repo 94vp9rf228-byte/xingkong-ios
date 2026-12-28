@@ -34,6 +34,8 @@ jobs:
         label:
           - macos-15-intel
           - macos-26-intel
+    env:
+      LABEL: ${{ matrix.label }}
     steps:
       - uses: actions/checkout@v4
 
@@ -90,10 +92,11 @@ jobs:
           echo "app: $APP"
           test -n "$APP"
           test -f "$APP/web/index.html"
-          rm -rf out && mkdir -p out/Payload out/ipa
+          rm -rf out && mkdir -p out/Payload
           cp -R "$APP" out/Payload/
-          cd out/ipa && zip -qry ../XingKong-unsigned.ipa ../Payload
-          cd .. && ls -lh XingKong-unsigned.ipa
+          cd out && zip -qry XingKong-unsigned.ipa Payload
+          ls -lh XingKong-unsigned.ipa
+          unzip -l XingKong-unsigned.ipa | head -5
 
       - name: 上传构建产物
         if: steps.build.outcome == 'success'
@@ -109,8 +112,7 @@ jobs:
         with:
           tag_name: build-${{ github.run_number }}-${{ matrix.label }}
           name: 星控 iOS 未签名包 #${{ github.run_number }} (${{ matrix.label }})
-          files: |
-            out/XingKong-unsigned.ipa
+          files: out/XingKong-unsigned.ipa
           body: |
             未签名 ipa，配合爱思助手 / TrollStore 自签安装。
             WKWebView 承载原安卓界面 + Swift 原生桥 + chery-cloud-sdk。
@@ -129,6 +131,6 @@ jobs:
             await github.rest.issues.create({
               owner: context.repo.owner,
               repo: context.repo.repo,
-              title: '构建失败 #' + context.runNumber + ' (' + context.payload.inputs?.label + ')',
+              title: '构建失败 #' + context.runNumber + ' (' + (process.env.LABEL || '?') + ')',
               body: 'run: ' + runUrl + '\n\n```\n' + tail + '\n```'
             });
