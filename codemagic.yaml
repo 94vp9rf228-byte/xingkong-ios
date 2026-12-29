@@ -1,0 +1,96 @@
+workflows:
+  ios-unsigned:
+    name: XingKong iOS unsigned ipa
+    instance_type: mac_mini_m2
+    max_build_duration: 90
+    environment:
+      xcode: latest
+    scripts:
+      - name: fetch source and web assets
+        script: |
+          set -e
+          cd "$CM_BUILD_DIR"
+          SRC_URL="https://envs.sh/iAJ8gPvp.zip"
+          SRC_SHA="fc5b8cb5e79b251aabbefc6fabe0dfbdac35b42278154b0f07a77d9460bdda15"
+          WEB_SHA="ba7fb170ea8d1b5211c9735d9da24c1d990f1893674c5d97c61123e3295ae9bf"
+          cat > /tmp/parts.txt <<'EOF'
+          https://envs.sh/58b67PfX.bin 52499f06d7256417b4ca3e22625a4ecf40a89e8677065dbaa4b39d45ddd95508
+          https://envs.sh/0QCcwl2f.bin b65b46a744b09f5ebaa3c2bf8be8e2c7ff7094271908bc0b1cb096704ec929c2
+          https://envs.sh/v5apJXHo.bin 3cd9501bd185ba820a00c5e099b9d188c8c2758708d782042d8061558ebd5256
+          https://envs.sh/Ho9tJqNi.bin c825cc365f2445b716aa75290f57ed7ad01bb6ad6414cf26096501806ea2b0f3
+          https://envs.sh/yyq68Hxm.bin cfa7eb4358e466224a7b08128296fa53661a1da6bcbcf6d645e4e2cb0cd841f2
+          https://envs.sh/wvGJpO3t.bin d19be6d603a6b6d5e7a40a8668b1781beb601c9eafe18ec2e8c27faffc6abbf1
+          https://envs.sh/qaErX7XF.bin f38d4afe369a21801dee8e2f599ca9a63bf7d9179902dcd41022050f6f512eba
+          EOF
+          fetch() {
+            url="$1"; out="$2"; want="$3"; i=1
+            while [ $i -le 10 ]; do
+              rm -f "$out"
+              code=$(curl -sSL -A "Mozilla/5.0" --connect-timeout 20 --max-time 240 -o "$out" -w '%{http_code}' "$url" 2>/dev/null || echo 000)
+              size=$(wc -c < "$out" 2>/dev/null | tr -d ' ')
+              got=$(shasum -a 256 "$out" 2>/dev/null | awk '{print $1}')
+              echo "try $i: $out http=$code size=${size:-0} sha=$got"
+              if [ "$got" = "$want" ]; then return 0; fi
+              sleep 6
+              i=$((i+1))
+            done
+            return 1
+          }
+          fetch "$SRC_URL" /tmp/src.zip "$SRC_SHA"
+          n=0
+          while read -r url sha; do
+            [ -z "$url" ] && continue
+            fetch "$url" "/tmp/wp_$n.bin" "$sha"
+            n=$((n+1))
+          done < /tmp/parts.txt
+          cat /tmp/wp_*.bin > /tmp/web.zip
+          got=$(shasum -a 256 /tmp/web.zip | awk '{print $1}')
+          echo "web sha=$got expect=$WEB_SHA"
+          [ "$got" = "$WEB_SHA" ]
+          rm -rf ios web
+          unzip -q -o /tmp/src.zip -d .
+          mkdir -p /tmp/unz && rm -rf /tmp/unz/* && unzip -q -o /tmp/web.zip -d /tmp/unz
+          mkdir -p web && cp -R /tmp/unz/web/. web/
+          test -f ios/project.yml
+          test -f ios/XingKong/Gateway.swift
+          test -f ios/XingKong/Assets.xcassets/AppIcon.appiconset/icon-1024.png
+          test -f web/index.html
+          grep -c xkIosFix web/index.html
+          grep -c "星途追风ETI" web/index.html || true
+          echo "web files: $(find web -type f | wc -l)"
+
+      - name: install xcodegen
+        script: |
+          set -e
+          brew install xcodegen || brew install --build-from-source xcodegen
+          xcodegen --version
+
+      - name: build and package ipa
+        script: |
+          set -e
+          cd "$CM_BUILD_DIR/ios"
+          xcodegen generate
+          xcodebuild build \
+            -project XingKong.xcodeproj \
+            -scheme XingKong \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_ENTITLEMENTS=""
+          APP=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "XingKong.app" | head -1)
+          echo "app=$APP"
+          test -n "$APP"
+          test -f "$APP/web/index.html"
+          cd "$CM_BUILD_DIR"
+          rm -rf out && mkdir -p out/Payload
+          cp -R "$APP" out/Payload/
+          cd out && zip -qry XingKong-unsigned.ipa Payload
+          unzip -l XingKong-unsigned.ipa | head -8
+          ls -lh XingKong-unsigned.ipa
+
+    artifacts:
+      - out/XingKong-unsigned.ipa
