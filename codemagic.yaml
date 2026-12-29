@@ -81,14 +81,22 @@ workflows:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGN_ENTITLEMENTS=""
-          APP=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "XingKong.app" | head -1)
+          PRODUCTS="$CM_BUILD_DIR/ios/build/Build/Products/Release-iphoneos"
+          APP="$PRODUCTS/XingKong.app"
+          echo "products dir listing:"
+          ls -1 "$PRODUCTS" || true
           echo "app=$APP"
-          test -n "$APP"
+          test -d "$APP"
+          echo "app root listing:"
+          ls -1 "$APP" || true
+          echo "web listing:"
+          ls -1 "$APP/web" | head -5 || true
           test -f "$APP/web/index.html"
-          cd "$CM_BUILD_DIR"
-          rm -rf out && mkdir -p out/Payload
-          cp -R "$APP" out/Payload/
-          cd out && zip -qry XingKong-unsigned.ipa Payload
+          rm -rf "$CM_BUILD_DIR/out"
+          mkdir -p "$CM_BUILD_DIR/out/Payload"
+          cp -R "$APP" "$CM_BUILD_DIR/out/Payload/"
+          cd "$CM_BUILD_DIR/out"
+          zip -qry XingKong-unsigned.ipa Payload
           unzip -l XingKong-unsigned.ipa | head -8
           ls -lh XingKong-unsigned.ipa
 
