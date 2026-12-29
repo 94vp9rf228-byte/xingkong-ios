@@ -6,7 +6,7 @@ on:
     paths:
       - ".github/workflows/build-ipa.yml"
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "*/10 * * * *"
 
 permissions:
   contents: write
@@ -38,6 +38,7 @@ jobs:
       fail-fast: false
       matrix:
         label:
+          - macos-26
           - macos-15
           - macos-15-intel
     runs-on: ${{ matrix.label }}
