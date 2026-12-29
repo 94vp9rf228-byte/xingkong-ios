@@ -13,10 +13,10 @@ permissions:
   issues: write
 
 env:
-  ASSETS_URL: "https://filebin.net/xkxingkong241996/xk_web.zip"
-  ASSETS_SHA: "3a5c2c49a11251a0849a0efe36aaf645d98fb956b03b4bf496e01b0476c51951"
-  SRC_URL: "https://filebin.net/xksrc18040/xk_src.zip"
-  SRC_SHA: "d30480eb8dd61b20803d53c0179a5b7addbcb26b7c3a5a60752322c770ad3e9d"
+  ASSETS_URL: "https://filebin.net/xkweb241229/xk_web.zip"
+  ASSETS_SHA: "9ded3a0c672ea5256e014404017bacddc743fa735eddc160ecce70216694673c"
+  SRC_URL: "https://filebin.net/xksrc241229/xk_src.zip"
+  SRC_SHA: "fc5b8cb5e79b251aabbefc6fabe0dfbdac35b42278154b0f07a77d9460bdda15"
 
 concurrency:
   group: build-ipa
@@ -52,7 +52,7 @@ jobs:
           rm -f /tmp/cj
           fetch() {
             url="$1"; out="$2"; want="$3"; i=1
-            while [ $i -le 8 ]; do
+            while [ $i -le 12 ]; do
               rm -f "$out"
               code=$(curl -sSL -A "Mozilla/5.0" -c /tmp/cj -b /tmp/cj --connect-timeout 20 --max-time 300 -o "$out" -w '%{http_code}' "$url" 2>/dev/null || echo 000)
               size=$(wc -c < "$out" 2>/dev/null | tr -d ' ')
@@ -66,7 +66,7 @@ jobs:
               else
                 echo "    不是 zip（提示页/限流页），继续重试"
               fi
-              sleep 6
+              sleep 8
               i=$((i+1))
             done
             return 1
@@ -81,7 +81,10 @@ jobs:
           unzip -q -o /tmp/web.zip -d /tmp/unz
           mkdir -p web && cp -R /tmp/unz/web/. web/
           test -f ios/project.yml && echo "ios/project.yml OK"
+          test -f ios/XingKong/Gateway.swift && echo "Gateway.swift OK"
+          test -f ios/XingKong/Assets.xcassets/AppIcon.appiconset/icon-1024.png && echo "图标 OK"
           test -f web/index.html && echo "web/index.html OK ($(wc -c < web/index.html) B)"
+          grep -c "xkIosFix" web/index.html || { echo "ERR: 网页包不是新版（缺 xkIosFix 补丁）"; exit 1; }
           echo "web 文件数: $(find web -type f | wc -l)"
           ls ios
 
