@@ -24,8 +24,6 @@ env:
     https://envs.sh/wvGJpO3t.bin d19be6d603a6b6d5e7a40a8668b1781beb601c9eafe18ec2e8c27faffc6abbf1
     https://envs.sh/qaErX7XF.bin f38d4afe369a21801dee8e2f599ca9a63bf7d9179902dcd41022050f6f512eba
 
-timeout-minutes: 90
-
 concurrency:
   group: build-ipa
   cancel-in-progress: false
@@ -186,7 +184,7 @@ jobs:
             });
 
   retry:
-    name: 没抢到机器就自动再来一轮
+    name: retry-if-no-runner
     needs: build
     if: always() && needs.build.result != 'success'
     runs-on: ubuntu-latest
@@ -195,8 +193,9 @@ jobs:
       - name: 重新触发本 workflow
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BUILD_RESULT: ${{ needs.build.result }}
         run: |
-          echo "本轮 build 结果: ${{ needs.build.result }}，重新触发下一轮"
+          echo "本轮 build 结果: $BUILD_RESULT，重新触发下一轮"
           curl -sS -X POST \
             -H "Authorization: Bearer $GH_TOKEN" \
             -H "Accept: application/vnd.github+json" \
