@@ -2,15 +2,11 @@ name: build-ipa
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "*/20 * * * *"
   push:
     paths:
       - ".github/workflows/build-ipa.yml"
-
-concurrency:
-  group: build-ipa
-  cancel-in-progress: true
+  schedule:
+    - cron: "*/20 * * * *"
 
 permissions:
   contents: write
@@ -22,55 +18,87 @@ env:
   SRC_URL: "https://filebin.net/xksrc18040/xk_src.zip"
   SRC_SHA: "d30480eb8dd61b20803d53c0179a5b7addbcb26b7c3a5a60752322c770ad3e9d"
 
+concurrency:
+  group: build-ipa
+  cancel-in-progress: true
+
 jobs:
   build:
     name: build (${{ matrix.label }})
-    runs-on: ${{ matrix.label }}
-    timeout-minutes: 22
     continue-on-error: true
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         label:
           - macos-15-intel
           - macos-26-intel
+    runs-on: ${{ matrix.label }}
     env:
       LABEL: ${{ matrix.label }}
+
     steps:
       - uses: actions/checkout@v4
 
       - name: 环境信息
-        run: sw_vers; xcodebuild -version; uname -m
+        run: |
+          sw_vers
+          xcodebuild -version
+          uname -m
 
       - name: 取源码与网页资源
         run: |
-          set -euo pipefail
+          exec > >(tee /tmp/dl.log) 2>&1
+          rm -f /tmp/cj
           fetch() {
-            curl -sSL -A "Mozilla/5.0" -o /dev/null "$1" || true
-            curl -sSL --retry 5 --retry-all-errors --retry-delay 5 -A "Mozilla/5.0" -o "$2" "$1"
+            url="$1"; out="$2"; want="$3"; i=1
+            while [ $i -le 8 ]; do
+              rm -f "$out"
+              code=$(curl -sSL -A "Mozilla/5.0" -c /tmp/cj -b /tmp/cj --connect-timeout 20 --max-time 300 -o "$out" -w '%{http_code}' "$url" 2>/dev/null || echo 000)
+              size=$(wc -c < "$out" 2>/dev/null | tr -d ' ')
+              magic=$(head -c 8 "$out" 2>/dev/null | od -An -tx1 | tr -d ' \n')
+              echo "    第 $i 次: http=$code size=${size:-0} magic=$magic"
+              if [ "${magic#504b}" != "$magic" ]; then
+                got=$(shasum -a 256 "$out" | awk '{print $1}')
+                echo "    sha256=$got"
+                if [ "$got" = "$want" ]; then echo "    校验通过"; return 0; fi
+                echo "    哈希不符，继续重试"
+              else
+                echo "    不是 zip（提示页/限流页），继续重试"
+              fi
+              sleep 6
+              i=$((i+1))
+            done
+            return 1
           }
-          fetch "$SRC_URL" /tmp/src.zip
-          echo "${SRC_SHA}  /tmp/src.zip" | shasum -a 256 -c -
-          fetch "$ASSETS_URL" /tmp/web.zip
-          echo "${ASSETS_SHA}  /tmp/web.zip" | shasum -a 256 -c -
+          echo "== 源码包 =="
+          fetch "$SRC_URL" /tmp/src.zip "$SRC_SHA" || { echo "ERR: 源码包下载失败"; exit 1; }
+          echo "== 网页资源包 =="
+          fetch "$ASSETS_URL" /tmp/web.zip "$ASSETS_SHA" || { echo "ERR: 网页资源包下载失败"; exit 1; }
+
+          rm -rf ios web /tmp/unz
           unzip -q -o /tmp/src.zip -d .
-          rm -rf /tmp/unz && unzip -q -o /tmp/web.zip -d /tmp/unz
+          unzip -q -o /tmp/web.zip -d /tmp/unz
           mkdir -p web && cp -R /tmp/unz/web/. web/
-          test -f ios/project.yml
-          test -f web/index.html
+          test -f ios/project.yml && echo "ios/project.yml OK"
+          test -f web/index.html && echo "web/index.html OK ($(wc -c < web/index.html) B)"
           echo "web 文件数: $(find web -type f | wc -l)"
+          ls ios
 
       - name: 安装 XcodeGen
-        run: brew install xcodegen
+        run: |
+          exec > >(tee /tmp/xg.log) 2>&1
+          brew install xcodegen || brew install --build-from-source xcodegen
+          xcodegen --version
 
       - name: 生成工程并编译
         id: build
         continue-on-error: true
         run: |
-          set -o pipefail
           {
-            cd ios
-            xcodegen generate
+            echo "===== xcodegen ====="
+            cd ios && xcodegen generate
+            echo "===== xcodebuild ====="
             xcodebuild build \
               -project XingKong.xcodeproj \
               -scheme XingKong \
@@ -82,7 +110,12 @@ jobs:
               CODE_SIGNING_REQUIRED=NO \
               CODE_SIGN_IDENTITY="" \
               CODE_SIGN_ENTITLEMENTS=""
-          } 2>&1 | tee /tmp/build.log | tail -80
+          } > /tmp/build.log 2>&1
+          rc=$?
+          echo "xcodebuild 退出码: $rc"
+          grep -E "error:|BUILD (SUCCEEDED|FAILED)" /tmp/build.log | tail -80 || true
+          tail -40 /tmp/build.log
+          exit $rc
 
       - name: 打包未签名 IPA
         if: steps.build.outcome == 'success'
@@ -92,11 +125,12 @@ jobs:
           echo "app: $APP"
           test -n "$APP"
           test -f "$APP/web/index.html"
+          test -f "$APP/Info.plist"
           rm -rf out && mkdir -p out/Payload
           cp -R "$APP" out/Payload/
           cd out && zip -qry XingKong-unsigned.ipa Payload
+          unzip -l XingKong-unsigned.ipa | head -8
           ls -lh XingKong-unsigned.ipa
-          unzip -l XingKong-unsigned.ipa | head -5
 
       - name: 上传构建产物
         if: steps.build.outcome == 'success'
@@ -118,19 +152,20 @@ jobs:
             WKWebView 承载原安卓界面 + Swift 原生桥 + chery-cloud-sdk。
 
       - name: 失败时开 issue 贴日志
-        if: steps.build.outcome != 'success'
+        if: failure() || steps.build.outcome != 'success'
         uses: actions/github-script@v7
         with:
           script: |
             const fs = require('fs');
-            let log = '';
-            try { log = fs.readFileSync('/tmp/build.log', 'utf8'); } catch (e) { log = 'no log: ' + e.message; }
-            let tail = log.split('\n').slice(-160).join('\n');
-            if (tail.length > 60000) tail = tail.slice(-60000);
+            const read = (p) => { try { return fs.readFileSync(p, 'utf8'); } catch (e) { return '(无 ' + p + ')'; } };
+            let body = '';
+            body += '\n\n===== 下载阶段 =====\n' + read('/tmp/dl.log').slice(-20000);
+            body += '\n\n===== xcodegen =====\n' + read('/tmp/xg.log').slice(-8000);
+            body += '\n\n===== 编译 =====\n' + read('/tmp/build.log').slice(-90000);
             const runUrl = context.serverUrl + '/' + context.repo.owner + '/' + context.repo.repo + '/actions/runs/' + context.runId;
             await github.rest.issues.create({
               owner: context.repo.owner,
               repo: context.repo.repo,
-              title: '构建失败 #' + context.runNumber + ' (' + (process.env.LABEL || '?') + ')',
-              body: 'run: ' + runUrl + '\n\n```\n' + tail + '\n```'
+              title: '构建失败 #' + context.runNumber + ' (' + (process.env.LABEL || 'unknown') + ')',
+              body: 'run: ' + runUrl + body
             });
