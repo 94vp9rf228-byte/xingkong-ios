@@ -13,10 +13,17 @@ permissions:
   issues: write
 
 env:
-  ASSETS_URL: "https://filebin.net/xkweb241229/xk_web.zip"
-  ASSETS_SHA: "9ded3a0c672ea5256e014404017bacddc743fa735eddc160ecce70216694673c"
-  SRC_URL: "https://filebin.net/xksrc241229/xk_src.zip"
+  SRC_URL: "https://envs.sh/iAJ8gPvp.zip"
   SRC_SHA: "fc5b8cb5e79b251aabbefc6fabe0dfbdac35b42278154b0f07a77d9460bdda15"
+  WEB_SHA: "ba7fb170ea8d1b5211c9735d9da24c1d990f1893674c5d97c61123e3295ae9bf"
+  WEB_PARTS: |
+    https://envs.sh/58b67PfX.bin 52499f06d7256417b4ca3e22625a4ecf40a89e8677065dbaa4b39d45ddd95508
+    https://envs.sh/0QCcwl2f.bin b65b46a744b09f5ebaa3c2bf8be8e2c7ff7094271908bc0b1cb096704ec929c2
+    https://envs.sh/v5apJXHo.bin 3cd9501bd185ba820a00c5e099b9d188c8c2758708d782042d8061558ebd5256
+    https://envs.sh/Ho9tJqNi.bin c825cc365f2445b716aa75290f57ed7ad01bb6ad6414cf26096501806ea2b0f3
+    https://envs.sh/yyq68Hxm.bin cfa7eb4358e466224a7b08128296fa53661a1da6bcbcf6d645e4e2cb0cd841f2
+    https://envs.sh/wvGJpO3t.bin d19be6d603a6b6d5e7a40a8668b1781beb601c9eafe18ec2e8c27faffc6abbf1
+    https://envs.sh/qaErX7XF.bin f38d4afe369a21801dee8e2f599ca9a63bf7d9179902dcd41022050f6f512eba
 
 concurrency:
   group: build-ipa
@@ -56,25 +63,33 @@ jobs:
               rm -f "$out"
               code=$(curl -sSL -A "Mozilla/5.0" -c /tmp/cj -b /tmp/cj --connect-timeout 20 --max-time 300 -o "$out" -w '%{http_code}' "$url" 2>/dev/null || echo 000)
               size=$(wc -c < "$out" 2>/dev/null | tr -d ' ')
-              magic=$(head -c 8 "$out" 2>/dev/null | od -An -tx1 | tr -d ' \n')
-              echo "    第 $i 次: http=$code size=${size:-0} magic=$magic"
-              if [ "${magic#504b}" != "$magic" ]; then
-                got=$(shasum -a 256 "$out" | awk '{print $1}')
-                echo "    sha256=$got"
-                if [ "$got" = "$want" ]; then echo "    校验通过"; return 0; fi
-                echo "    哈希不符，继续重试"
-              else
-                echo "    不是 zip（提示页/限流页），继续重试"
-              fi
+              echo "    第 $i 次: $url http=$code size=${size:-0}"
+              got=$(shasum -a 256 "$out" 2>/dev/null | awk '{print $1}')
+              echo "    sha256=$got"
+              if [ "$got" = "$want" ]; then echo "    校验通过"; return 0; fi
+              echo "    哈希不符或未完成，重试"
               sleep 8
               i=$((i+1))
             done
             return 1
           }
+
           echo "== 源码包 =="
           fetch "$SRC_URL" /tmp/src.zip "$SRC_SHA" || { echo "ERR: 源码包下载失败"; exit 1; }
-          echo "== 网页资源包 =="
-          fetch "$ASSETS_URL" /tmp/web.zip "$ASSETS_SHA" || { echo "ERR: 网页资源包下载失败"; exit 1; }
+
+          echo "== 网页资源包（按分片下载再合并）=="
+          printf '%s\n' "$WEB_PARTS" > /tmp/parts.txt
+          n=0
+          while read -r url sha; do
+            [ -z "$url" ] && continue
+            fetch "$url" "/tmp/wp_$n.bin" "$sha" || { echo "ERR: 网页分片 $n 下载失败"; exit 1; }
+            n=$((n+1))
+          done < /tmp/parts.txt
+          echo "分片数: $n"
+          cat /tmp/wp_*.bin > /tmp/web.zip
+          got=$(shasum -a 256 /tmp/web.zip | awk '{print $1}')
+          echo "合并后 sha256=$got  期望=$WEB_SHA"
+          [ "$got" = "$WEB_SHA" ] || { echo "ERR: 合并后的网页包哈希不符"; exit 1; }
 
           rm -rf ios web /tmp/unz
           unzip -q -o /tmp/src.zip -d .
@@ -85,6 +100,7 @@ jobs:
           test -f ios/XingKong/Assets.xcassets/AppIcon.appiconset/icon-1024.png && echo "图标 OK"
           test -f web/index.html && echo "web/index.html OK ($(wc -c < web/index.html) B)"
           grep -c "xkIosFix" web/index.html || { echo "ERR: 网页包不是新版（缺 xkIosFix 补丁）"; exit 1; }
+          grep -c "星途追风ETI" web/index.html || echo "WARN: 车名选项缺失"
           echo "web 文件数: $(find web -type f | wc -l)"
           ls ios
 
