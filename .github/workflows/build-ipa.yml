@@ -33,12 +33,14 @@ jobs:
   build:
     name: build (${{ matrix.label }})
     continue-on-error: true
-    timeout-minutes: 30
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
         label:
-          - macos-latest
+          - macos-15
+          - macos-14
+          - macos-15-intel
     runs-on: ${{ matrix.label }}
     env:
       LABEL: ${{ matrix.label }}
