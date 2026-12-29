@@ -5,12 +5,11 @@ on:
   push:
     paths:
       - ".github/workflows/build-ipa.yml"
-  schedule:
-    - cron: "*/10 * * * *"
 
 permissions:
   contents: write
   issues: write
+  actions: write
 
 env:
   SRC_URL: "https://envs.sh/iAJ8gPvp.zip"
@@ -25,20 +24,20 @@ env:
     https://envs.sh/wvGJpO3t.bin d19be6d603a6b6d5e7a40a8668b1781beb601c9eafe18ec2e8c27faffc6abbf1
     https://envs.sh/qaErX7XF.bin f38d4afe369a21801dee8e2f599ca9a63bf7d9179902dcd41022050f6f512eba
 
+timeout-minutes: 90
+
 concurrency:
   group: build-ipa
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
     name: build (${{ matrix.label }})
-    continue-on-error: true
-    timeout-minutes: 40
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
         label:
-          - macos-26
           - macos-15
           - macos-15-intel
     runs-on: ${{ matrix.label }}
@@ -60,16 +59,16 @@ jobs:
           rm -f /tmp/cj
           fetch() {
             url="$1"; out="$2"; want="$3"; i=1
-            while [ $i -le 12 ]; do
+            while [ $i -le 10 ]; do
               rm -f "$out"
-              code=$(curl -sSL -A "Mozilla/5.0" -c /tmp/cj -b /tmp/cj --connect-timeout 20 --max-time 300 -o "$out" -w '%{http_code}' "$url" 2>/dev/null || echo 000)
+              code=$(curl -sSL -A "Mozilla/5.0" -c /tmp/cj -b /tmp/cj --connect-timeout 20 --max-time 240 -o "$out" -w '%{http_code}' "$url" 2>/dev/null || echo 000)
               size=$(wc -c < "$out" 2>/dev/null | tr -d ' ')
               echo "    第 $i 次: $out http=$code size=${size:-0}"
               got=$(shasum -a 256 "$out" 2>/dev/null | awk '{print $1}')
               echo "    sha256=$got"
               if [ "$got" = "$want" ]; then echo "    校验通过"; return 0; fi
               echo "    哈希不符或未完成，重试"
-              sleep 8
+              sleep 6
               i=$((i+1))
             done
             return 1
@@ -113,7 +112,6 @@ jobs:
 
       - name: 生成工程并编译
         id: build
-        continue-on-error: true
         run: |
           {
             echo "===== xcodegen ====="
@@ -138,7 +136,6 @@ jobs:
           exit $rc
 
       - name: 打包未签名 IPA
-        if: steps.build.outcome == 'success'
         run: |
           set -euo pipefail
           APP=$(find ios/build/Build/Products/Release-iphoneos -maxdepth 1 -name "XingKong.app" | head -1)
@@ -153,7 +150,6 @@ jobs:
           ls -lh XingKong-unsigned.ipa
 
       - name: 上传构建产物
-        if: steps.build.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: XingKong-unsigned-ipa-${{ matrix.label }}
@@ -161,7 +157,6 @@ jobs:
           if-no-files-found: error
 
       - name: 发布 Release
-        if: steps.build.outcome == 'success'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}-${{ matrix.label }}
@@ -172,7 +167,7 @@ jobs:
             WKWebView 承载原安卓界面 + Swift 原生桥 + chery-cloud-sdk。
 
       - name: 失败时开 issue 贴日志
-        if: failure() || steps.build.outcome != 'success'
+        if: failure()
         uses: actions/github-script@v7
         with:
           script: |
@@ -189,3 +184,23 @@ jobs:
               title: '构建失败 #' + context.runNumber + ' (' + (process.env.LABEL || 'unknown') + ')',
               body: 'run: ' + runUrl + body
             });
+
+  retry:
+    name: 没抢到机器就自动再来一轮
+    needs: build
+    if: always() && needs.build.result != 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: 重新触发本 workflow
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "本轮 build 结果: ${{ needs.build.result }}，重新触发下一轮"
+          curl -sS -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/${{ github.repository }}/actions/workflows/build-ipa.yml/dispatches" \
+            -d '{"ref":"main"}'
+          echo "已提交下一轮"
