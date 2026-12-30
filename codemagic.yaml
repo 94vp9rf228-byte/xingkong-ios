@@ -10,8 +10,8 @@ workflows:
         script: |
           set -e
           cd "$CM_BUILD_DIR"
-          SRC_URL="https://envs.sh/Kd6fLpEr.zip"
-          SRC_SHA="572ef30b45a314c21fe83ebcdd5d5df0757ba1588a7ac9e22a2ad8fbb8478407"
+          SRC_URL="https://envs.sh/s9mphhLH.zip"
+          SRC_SHA="8c116ce779e974155843692ed2521b1748017422dc48789baefff4e8ee83da34"
           WEB_SHA="ba7fb170ea8d1b5211c9735d9da24c1d990f1893674c5d97c61123e3295ae9bf"
           cat > /tmp/parts.txt <<'EOF'
           https://envs.sh/58b67PfX.bin 52499f06d7256417b4ca3e22625a4ecf40a89e8677065dbaa4b39d45ddd95508
@@ -56,11 +56,10 @@ workflows:
           test -f ios/XingKong/CheryDirect.swift
           test -f ios/XingKong/Assets.xcassets/AppIcon.appiconset/icon-1024.png
           test -f web/index.html
-          echo "--- v6b direct-condition check ---"
-          grep -c "CheryDirect.condition" ios/XingKong/Actions.swift || true
-          grep -c findSdkObject ios/XingKong/CheryDirect.swift || true
+          echo "--- v7 dtsp check ---"
+          grep -c "eAppData/vehicleRealtimeData/getVehicleConditionData" ios/XingKong/CheryDirect.swift || true
+          grep -c "hasData" ios/XingKong/Actions.swift || true
           grep -c xkIosFix web/index.html
-          grep -c "星途追风ETI" web/index.html || true
           echo "web files: $(find web -type f | wc -l)"
 
       - name: install xcodegen
@@ -89,10 +88,6 @@ workflows:
           APP="$PRODUCTS/XingKong.app"
           echo "app=$APP"
           test -d "$APP"
-          echo "app root listing:"
-          ls -1 "$APP" || true
-          echo "web listing:"
-          ls -1 "$APP/web" | head -5 || true
           test -f "$APP/web/index.html"
           rm -rf "$CM_BUILD_DIR/out"
           mkdir -p "$CM_BUILD_DIR/out/Payload"
