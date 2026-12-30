@@ -10,8 +10,8 @@ workflows:
         script: |
           set -e
           cd "$CM_BUILD_DIR"
-          SRC_URL="https://envs.sh/z0Os6uw9.zip"
-          SRC_SHA="fe06d64a53c99e5cd1e733ebe59b09235fcebbb7559b6651a022bcb820cfacd7"
+          SRC_URL="https://envs.sh/Kd6fLpEr.zip"
+          SRC_SHA="572ef30b45a314c21fe83ebcdd5d5df0757ba1588a7ac9e22a2ad8fbb8478407"
           WEB_SHA="ba7fb170ea8d1b5211c9735d9da24c1d990f1893674c5d97c61123e3295ae9bf"
           cat > /tmp/parts.txt <<'EOF'
           https://envs.sh/58b67PfX.bin 52499f06d7256417b4ca3e22625a4ecf40a89e8677065dbaa4b39d45ddd95508
@@ -53,10 +53,10 @@ workflows:
           mkdir -p web && cp -R /tmp/unz/web/. web/
           test -f ios/project.yml
           test -f ios/XingKong/Gateway.swift
+          test -f ios/XingKong/CheryDirect.swift
           test -f ios/XingKong/Assets.xcassets/AppIcon.appiconset/icon-1024.png
           test -f web/index.html
-          echo "--- v6 direct-condition check ---"
-          grep -c "client.vehicles()" ios/XingKong/Actions.swift || true
+          echo "--- v6b direct-condition check ---"
           grep -c "CheryDirect.condition" ios/XingKong/Actions.swift || true
           grep -c findSdkObject ios/XingKong/CheryDirect.swift || true
           grep -c xkIosFix web/index.html
