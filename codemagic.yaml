@@ -10,8 +10,8 @@ workflows:
         script: |
           set -e
           cd "$CM_BUILD_DIR"
-          SRC_URL="https://envs.sh/BsuNtrwc.zip"
-          SRC_SHA="8434dc9f393d1b76c816501dddeebbcfb0246b847263742b5beea06a9406c528"
+          SRC_URL="https://envs.sh/A13T2qle.zip"
+          SRC_SHA="eea2fe19435327520982481108b10f068a44261b6eb6ed8ea6d8ec96583b4e32"
           WEB_SHA="ba7fb170ea8d1b5211c9735d9da24c1d990f1893674c5d97c61123e3295ae9bf"
           cat > /tmp/parts.txt <<'EOF'
           https://envs.sh/58b67PfX.bin 52499f06d7256417b4ca3e22625a4ecf40a89e8677065dbaa4b39d45ddd95508
@@ -55,10 +55,10 @@ workflows:
           test -f ios/XingKong/Gateway.swift
           test -f ios/XingKong/Assets.xcassets/AppIcon.appiconset/icon-1024.png
           test -f web/index.html
-          echo "--- v4 session chain check ---"
+          echo "--- v5 body-string parse check ---"
           grep -c "client.vehicles()" ios/XingKong/Actions.swift || true
           grep -c "refreshSDKToken" ios/XingKong/Core.swift || true
-          grep -c "hasSdkToken" ios/XingKong/Bridge.swift || true
+          grep -c "isDefault" ios/XingKong/Actions.swift || true
           grep -c xkIosFix web/index.html
           grep -c "星途追风ETI" web/index.html || true
           echo "web files: $(find web -type f | wc -l)"
