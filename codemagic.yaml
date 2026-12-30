@@ -10,8 +10,8 @@ workflows:
         script: |
           set -e
           cd "$CM_BUILD_DIR"
-          SRC_URL="https://envs.sh/qeHSVTBI.zip"
-          SRC_SHA="3c33bb2cf14bfb49c8bcf87206df4a36c5ef821d8365f629f5a221952966b75d"
+          SRC_URL="https://envs.sh/4IR5TQeb.zip"
+          SRC_SHA="14fe64ffe0daf642d5a33150e59f734111bc9785836ad83dbdba0a7722beb072"
           WEB_SHA="ba7fb170ea8d1b5211c9735d9da24c1d990f1893674c5d97c61123e3295ae9bf"
           cat > /tmp/parts.txt <<'EOF'
           https://envs.sh/58b67PfX.bin 52499f06d7256417b4ca3e22625a4ecf40a89e8677065dbaa4b39d45ddd95508
@@ -55,6 +55,9 @@ workflows:
           test -f ios/XingKong/Gateway.swift
           test -f ios/XingKong/Assets.xcassets/AppIcon.appiconset/icon-1024.png
           test -f web/index.html
+          echo "--- login token fix check ---"
+          grep -c "as? \[String: Any\], !nested.isEmpty" ios/XingKong/Gateway.swift || true
+          grep -c 'findDeep(reply.json, "access_token")' ios/XingKong/Actions.swift || true
           grep -c xkIosFix web/index.html
           grep -c "星途追风ETI" web/index.html || true
           echo "web files: $(find web -type f | wc -l)"
@@ -83,8 +86,6 @@ workflows:
             CODE_SIGN_ENTITLEMENTS=""
           PRODUCTS="$CM_BUILD_DIR/ios/build/Build/Products/Release-iphoneos"
           APP="$PRODUCTS/XingKong.app"
-          echo "products dir listing:"
-          ls -1 "$PRODUCTS" || true
           echo "app=$APP"
           test -d "$APP"
           echo "app root listing:"
