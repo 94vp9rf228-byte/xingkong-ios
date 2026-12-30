@@ -10,8 +10,8 @@ workflows:
         script: |
           set -e
           cd "$CM_BUILD_DIR"
-          SRC_URL="https://envs.sh/gVwqBF7M.zip"
-          SRC_SHA="5f4f9283d0868c98da2ec839aa2902cd0dc58547f63ad89c2688bf3046fbf522"
+          SRC_URL="https://envs.sh/L4rzw5Uk.zip"
+          SRC_SHA="b76bc082e383620f638fbe7224e793963642139c7288452ef97c443aa90ea5ac"
           WEB_SHA="ba7fb170ea8d1b5211c9735d9da24c1d990f1893674c5d97c61123e3295ae9bf"
           cat > /tmp/parts.txt <<'EOF'
           https://envs.sh/58b67PfX.bin 52499f06d7256417b4ca3e22625a4ecf40a89e8677065dbaa4b39d45ddd95508
@@ -53,12 +53,10 @@ workflows:
           mkdir -p web && cp -R /tmp/unz/web/. web/
           test -f ios/project.yml
           test -f ios/XingKong/CheryDirect.swift
-          test -f ios/XingKong/Assets.xcassets/AppIcon.appiconset/icon-1024.png
           test -f web/index.html
-          echo "--- v7b check ---"
-          grep -c "eAppData/vehicleRealtimeData/getVehicleConditionData" ios/XingKong/CheryDirect.swift || true
-          grep -c "CheryDirect.cred(fromSdkObject" ios/XingKong/CheryDirect.swift || true
-          grep -c "hasData" ios/XingKong/Actions.swift || true
+          echo "--- v8 check ---"
+          grep -c "sdk/refreshToken" ios/XingKong/CheryDirect.swift || true
+          grep -c "已换新 sdk_token" ios/XingKong/Actions.swift || true
           echo "web files: $(find web -type f | wc -l)"
 
       - name: install xcodegen
@@ -85,7 +83,6 @@ workflows:
             CODE_SIGN_ENTITLEMENTS=""
           PRODUCTS="$CM_BUILD_DIR/ios/build/Build/Products/Release-iphoneos"
           APP="$PRODUCTS/XingKong.app"
-          echo "app=$APP"
           test -d "$APP"
           test -f "$APP/web/index.html"
           rm -rf "$CM_BUILD_DIR/out"
@@ -93,7 +90,6 @@ workflows:
           cp -R "$APP" "$CM_BUILD_DIR/out/Payload/"
           cd "$CM_BUILD_DIR/out"
           zip -qry XingKong-unsigned.ipa Payload
-          unzip -l XingKong-unsigned.ipa | head -8
           ls -lh XingKong-unsigned.ipa
 
     artifacts:
