@@ -10,8 +10,8 @@ workflows:
         script: |
           set -e
           cd "$CM_BUILD_DIR"
-          SRC_URL="https://envs.sh/uQw3JTeP.zip"
-          SRC_SHA="cb09ced0645dafad7b7557f8e11e3e9bb94a28acfb00f0b16a321f7508de49fa"
+          SRC_URL="https://envs.sh/aLWDWvVa.zip"
+          SRC_SHA="35e705103af47ce4b6b8002956b9bd6726116d4187bf2b038e5e6a42dfd69142"
           WEB_SHA="ba7fb170ea8d1b5211c9735d9da24c1d990f1893674c5d97c61123e3295ae9bf"
           cat > /tmp/parts.txt <<'EOF'
           https://envs.sh/58b67PfX.bin 52499f06d7256417b4ca3e22625a4ecf40a89e8677065dbaa4b39d45ddd95508
@@ -29,7 +29,7 @@ workflows:
               code=$(curl -sSL -A "Mozilla/5.0" --connect-timeout 20 --max-time 240 -o "$out" -w '%{http_code}' "$url" 2>/dev/null || echo 000)
               size=$(wc -c < "$out" 2>/dev/null | tr -d ' ')
               got=$(shasum -a 256 "$out" 2>/dev/null | awk '{print $1}')
-              echo "try $i: $out http=$code size=${size:-0} sha=$got"
+              echo "try $i: $out http=$code size=${size:-0}"
               if [ "$got" = "$want" ]; then return 0; fi
               sleep 6
               i=$((i+1))
@@ -45,18 +45,15 @@ workflows:
           done < /tmp/parts.txt
           cat /tmp/wp_*.bin > /tmp/web.zip
           got=$(shasum -a 256 /tmp/web.zip | awk '{print $1}')
-          echo "web sha=$got expect=$WEB_SHA"
           [ "$got" = "$WEB_SHA" ]
           rm -rf ios web
           unzip -q -o /tmp/src.zip -d .
           mkdir -p /tmp/unz && rm -rf /tmp/unz/* && unzip -q -o /tmp/web.zip -d /tmp/unz
           mkdir -p web && cp -R /tmp/unz/web/. web/
-          test -f ios/project.yml
-          test -f ios/XingKong/CheryDirect.swift
-          test -f web/index.html
-          echo "--- v14 check ---"
-          grep -c "hmacBase64(" ios/XingKong/CheryDirect.swift || true
-          grep -c "sgn\[" ios/XingKong/CheryDirect.swift || true
+          test -f ios/project.yml && test -f ios/XingKong/CheryDirect.swift && test -f web/index.html
+          echo "--- v15 check ---"
+          grep -c "ntspSdkSecret" ios/XingKong/CheryDirect.swift || true
+          grep -c "vin=" ios/XingKong/CheryDirect.swift || true
 
       - name: install xcodegen
         script: |
@@ -80,10 +77,8 @@ workflows:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGN_ENTITLEMENTS=""
-          PRODUCTS="$CM_BUILD_DIR/ios/build/Build/Products/Release-iphoneos"
-          APP="$PRODUCTS/XingKong.app"
-          test -d "$APP"
-          test -f "$APP/web/index.html"
+          APP="$CM_BUILD_DIR/ios/build/Build/Products/Release-iphoneos/XingKong.app"
+          test -d "$APP" && test -f "$APP/web/index.html"
           rm -rf "$CM_BUILD_DIR/out"
           mkdir -p "$CM_BUILD_DIR/out/Payload"
           cp -R "$APP" "$CM_BUILD_DIR/out/Payload/"
