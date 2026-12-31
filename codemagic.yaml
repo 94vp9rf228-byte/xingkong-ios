@@ -10,8 +10,8 @@ workflows:
         script: |
           set -e
           cd "$CM_BUILD_DIR"
-          SRC_URL="https://envs.sh/N5h2W6Cg.zip"
-          SRC_SHA="e063fcda6d5069273b5a3894f385eef46ae6eb2edeea1f0b1fd857c35651e3ec"
+          SRC_URL="https://envs.sh/pcykxZBo.zip"
+          SRC_SHA="a03be831566cc00f8a23cf75ae9ed84ff02cbb5f9a7e8c71b18874083a0a51ac"
           WEB_SHA="ba7fb170ea8d1b5211c9735d9da24c1d990f1893674c5d97c61123e3295ae9bf"
           cat > /tmp/parts.txt <<'EOF'
           https://envs.sh/58b67PfX.bin 52499f06d7256417b4ca3e22625a4ecf40a89e8677065dbaa4b39d45ddd95508
@@ -54,9 +54,9 @@ workflows:
           test -f ios/project.yml
           test -f ios/XingKong/CheryDirect.swift
           test -f web/index.html
-          echo "--- v10b check ---"
-          grep -c "sendDtsp" ios/XingKong/CheryDirect.swift || true
-          grep -c "原票为空" ios/XingKong/Actions.swift || true
+          echo "--- v12 check ---"
+          grep -c "sendNtsp" ios/XingKong/CheryDirect.swift || true
+          grep -c "车况字段对不上" ios/XingKong/Actions.swift || true
           echo "web files: $(find web -type f | wc -l)"
 
       - name: install xcodegen
