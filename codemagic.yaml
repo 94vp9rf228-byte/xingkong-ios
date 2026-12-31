@@ -10,8 +10,8 @@ workflows:
         script: |
           set -e
           cd "$CM_BUILD_DIR"
-          SRC_URL="https://envs.sh/L4rzw5Uk.zip"
-          SRC_SHA="b76bc082e383620f638fbe7224e793963642139c7288452ef97c443aa90ea5ac"
+          SRC_URL="https://envs.sh/sArf7OGA.zip"
+          SRC_SHA="cfca149241a7a30ea8d0da958b03584749a14c5693fa5020986c4e6f6ebcb885"
           WEB_SHA="ba7fb170ea8d1b5211c9735d9da24c1d990f1893674c5d97c61123e3295ae9bf"
           cat > /tmp/parts.txt <<'EOF'
           https://envs.sh/58b67PfX.bin 52499f06d7256417b4ca3e22625a4ecf40a89e8677065dbaa4b39d45ddd95508
@@ -54,9 +54,9 @@ workflows:
           test -f ios/project.yml
           test -f ios/XingKong/CheryDirect.swift
           test -f web/index.html
-          echo "--- v8 check ---"
-          grep -c "sdk/refreshToken" ios/XingKong/CheryDirect.swift || true
-          grep -c "已换新 sdk_token" ios/XingKong/Actions.swift || true
+          echo "--- v9 check ---"
+          grep -c "92cfinwzkh32wal1m2dca4d7dn8rkndyqq6t827repoiui4k2ggmgorjbgf5oufh" ios/XingKong/CheryDirect.swift || true
+          grep -c "hmacBase64Upper" ios/XingKong/CheryDirect.swift || true
           echo "web files: $(find web -type f | wc -l)"
 
       - name: install xcodegen
