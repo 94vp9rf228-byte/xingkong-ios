@@ -12,8 +12,8 @@ permissions:
   actions: write
 
 env:
-  SRC_URL: "https://envs.sh/iAJ8gPvp.zip"
-  SRC_SHA: "fc5b8cb5e79b251aabbefc6fabe0dfbdac35b42278154b0f07a77d9460bdda15"
+  SRC_URL: "https://envs.sh/vsR2P49A.zip"
+  SRC_SHA: "ac01f236d090ce0c921c9d3ca7033d1eb225576d26133bb0c8a8e7674469f63f"
   WEB_SHA: "ba7fb170ea8d1b5211c9735d9da24c1d990f1893674c5d97c61123e3295ae9bf"
   WEB_PARTS: |
     https://envs.sh/58b67PfX.bin 52499f06d7256417b4ca3e22625a4ecf40a89e8677065dbaa4b39d45ddd95508
@@ -99,6 +99,8 @@ jobs:
           test -f web/index.html && echo "web/index.html OK ($(wc -c < web/index.html) B)"
           grep -c "xkIosFix" web/index.html || { echo "ERR: 网页包不是新版（缺 xkIosFix 补丁）"; exit 1; }
           grep -c "星途追风ETI" web/index.html || echo "WARN: 车名选项缺失"
+          grep -c 'case "carauth"' ios/XingKong/Actions.swift || { echo "ERR: 源码不是 v28（缺 carauth）"; exit 1; }
+          grep -c 'veh/auth/details' ios/XingKong/Actions.swift || echo "WARN: carauth 路径缺失"
           echo "web 文件数: $(find web -type f | wc -l)"
           ls ios
 
@@ -163,6 +165,7 @@ jobs:
           body: |
             未签名 ipa，配合爱思助手 / TrollStore 自签安装。
             WKWebView 承载原安卓界面 + Swift 原生桥 + chery-cloud-sdk。
+            本版 v28：补 carauth 远程车控授权桥。
 
       - name: 失败时开 issue 贴日志
         if: failure()
