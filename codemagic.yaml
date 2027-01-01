@@ -10,8 +10,8 @@ workflows:
         script: |
           set -e
           cd "$CM_BUILD_DIR"
-          SRC_URL="https://envs.sh/hYQQjYhK.zip"
-          SRC_SHA="be0394e900e4020445c847d2fce172114ea7589e4379c8f2d1477f4226fa8fc8"
+          SRC_URL="https://envs.sh/fhdHz7qe.zip"
+          SRC_SHA="a759df668266674de93385aecd62e1bac974a2b72b29b33a575030551ac6c87b"
           WEB_SHA="ba7fb170ea8d1b5211c9735d9da24c1d990f1893674c5d97c61123e3295ae9bf"
           HTML_URL="https://envs.sh/WQikfxKz.html"
           HTML_SHA="d7f5f5dcfb512108ee4516e0808e7c443b8224f812023f90d32afd897017d2fb"
@@ -53,13 +53,13 @@ workflows:
           fetch "$HTML_URL" /tmp/index_orig.html "$HTML_SHA"
           cp /tmp/index_orig.html web/index.html
           test -f ios/project.yml && test -f ios/XingKong/CheryDirect.swift && test -f web/index.html
-          echo "--- v25 check ---"
+          echo "--- v26 check ---"
+          grep -c 'func restoreSync' ios/XingKong/Core.swift || true
+          grep -c 'enum SessionStore' ios/XingKong/Keychain.swift || true
+          grep -c 'shim(statusJSON' ios/XingKong/Bridge.swift || true
+          grep -c 'assumeIsolated' ios/XingKong/WebHost.swift || true
           grep -c 'tboxAwaken' ios/XingKong/CheryDirect.swift || true
-          grep -c 'pendingWords' ios/XingKong/CheryDirect.swift || true
-          grep -c 'case "awaken"' ios/XingKong/Actions.swift || true
-          grep -c 'case "savePin"' ios/XingKong/Actions.swift || true
-          grep -c 'state == "connected" || state == "connecting"' ios/XingKong/CheryMqtt.swift || true
-          echo "--- v25 check end ---"
+          echo "--- v26 check end ---"
 
       - name: install xcodegen
         script: |
