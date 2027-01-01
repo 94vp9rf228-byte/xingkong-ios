@@ -1,0 +1,33 @@
+name: kick-ipa
+
+on:
+  push:
+    paths:
+      - ".github/workflows/kick-ipa.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  kick:
+    name: enable-and-dispatch
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: 启用 build-ipa 并触发一轮构建
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -x
+          R="${{ github.repository }}"
+          WF=$(curl -sS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28" "https://api.github.com/repos/$R/actions/workflows/build-ipa.yml")
+          echo "$WF" | head -c 800
+          ID=$(echo "$WF" | grep -o '"id": *[0-9]*' | head -1 | tr -dc '0-9')
+          echo "workflow id=$ID"
+          test -n "$ID"
+          curl -sS -X PUT -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28" "https://api.github.com/repos/$R/actions/workflows/$ID/enable"
+          sleep 8
+          curl -sS -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28" "https://api.github.com/repos/$R/actions/workflows/$ID/dispatches" -d '{"ref":"main"}'
+          echo "done"
