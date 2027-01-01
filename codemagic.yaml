@@ -10,8 +10,8 @@ workflows:
         script: |
           set -e
           cd "$CM_BUILD_DIR"
-          SRC_URL="https://envs.sh/nwCkX9Wi.zip"
-          SRC_SHA="c30418c58ed3904db97c2d299210268b0ade6b9f63812b2b1b6774320aa1bbb4"
+          SRC_URL="https://envs.sh/9754heFp.zip"
+          SRC_SHA="dd9f09d49e836e1c0bd66d74ff4d4f2f4a61d4acdf59ef4d16f1862f6d45935b"
           WEB_SHA="ba7fb170ea8d1b5211c9735d9da24c1d990f1893674c5d97c61123e3295ae9bf"
           HTML_URL="https://envs.sh/WQikfxKz.html"
           HTML_SHA="d7f5f5dcfb512108ee4516e0808e7c443b8224f812023f90d32afd897017d2fb"
