@@ -1,0 +1,34 @@
+name: stop-loop
+
+on:
+  push:
+    paths:
+      - ".github/workflows/stop-loop.yml"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  stop:
+    name: disable-build-ipa-loop
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 禁掉 build-ipa（它的 retry 会无限重派）
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -x
+          R="${{ github.repository }}"
+          API="https://api.github.com/repos/$R/actions/workflows"
+          H1="Authorization: Bearer $GH_TOKEN"
+          for f in build-ipa.yml; do
+            WF=$(curl -sS -H "$H1" -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28" "$API/$f")
+            ID=$(echo "$WF" | grep -o '"id": *[0-9]*' | head -1 | tr -dc '0-9')
+            echo "$f id=$ID"
+            if [ -n "$ID" ]; then
+              curl -sS -X PUT -H "$H1" -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28" "$API/$ID/disable"
+            fi
+          done
+          echo done
