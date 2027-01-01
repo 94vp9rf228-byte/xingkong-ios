@@ -10,8 +10,8 @@ workflows:
         script: |
           set -e
           cd "$CM_BUILD_DIR"
-          SRC_URL="https://envs.sh/t6cXFxl7.zip"
-          SRC_SHA="ba26433f408f12c10b1c03f75d81937b92f87e925f95fc82ad5cfc85b7ecef07"
+          SRC_URL="https://envs.sh/9VlGYFyL.zip"
+          SRC_SHA="bb1e8968fab5ae9bb7c47917821980740af9f44150ef7cbee530bdf16589dc07"
           WEB_SHA="ba7fb170ea8d1b5211c9735d9da24c1d990f1893674c5d97c61123e3295ae9bf"
           cat > /tmp/parts.txt <<'EOF'
           https://envs.sh/58b67PfX.bin 52499f06d7256417b4ca3e22625a4ecf40a89e8677065dbaa4b39d45ddd95508
@@ -49,8 +49,9 @@ workflows:
           mkdir -p /tmp/unz && rm -rf /tmp/unz/* && unzip -q -o /tmp/web.zip -d /tmp/unz
           mkdir -p web && cp -R /tmp/unz/web/. web/
           test -f ios/project.yml && test -f ios/XingKong/CheryDirect.swift && test -f web/index.html
-          echo "--- v17 check (android-exact ntsp) ---"
-          grep -c "withAmpersand" ios/XingKong/CheryDirect.swift || true
+          echo "--- v18 check (dtspCall exact) ---"
+          grep -n 'requestId  = dtspNonce\|requestId = dtspNonce' ios/XingKong/CheryDirect.swift || true
+          grep -n 'dtspConditionPath, dataObj' ios/XingKong/CheryDirect.swift || true
 
       - name: install xcodegen
         script: |
