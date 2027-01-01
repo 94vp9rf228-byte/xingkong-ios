@@ -10,8 +10,8 @@ workflows:
         script: |
           set -e
           cd "$CM_BUILD_DIR"
-          SRC_URL="https://envs.sh/sxPXJU9a.zip"
-          SRC_SHA="79ed74ef2badb77551a406d7b50aabddccc5038fee9c97514abea5a494667b61"
+          SRC_URL="https://envs.sh/RD6QwvyC.zip"
+          SRC_SHA="80ad3db5fb02681725975e475886f3b32a444033f290df5c961147a634bdf367"
           WEB_SHA="ba7fb170ea8d1b5211c9735d9da24c1d990f1893674c5d97c61123e3295ae9bf"
           HTML_URL="https://envs.sh/WQikfxKz.html"
           HTML_SHA="d7f5f5dcfb512108ee4516e0808e7c443b8224f812023f90d32afd897017d2fb"
@@ -53,13 +53,13 @@ workflows:
           fetch "$HTML_URL" /tmp/index_orig.html "$HTML_SHA"
           cp /tmp/index_orig.html web/index.html
           test -f ios/project.yml && test -f ios/XingKong/CheryDirect.swift && test -f web/index.html
-          echo "--- v22 check ---"
+          echo "--- v23 check ---"
           grep -c 'vehicleRemoteControl/vehicleCommand' ios/XingKong/CheryDirect.swift || true
           grep -c 'remoteResult/find' ios/XingKong/CheryDirect.swift || true
-          grep -c 'ControlPin' ios/XingKong/CheryDirect.swift || true
+          grep -c 'mergeNote' ios/XingKong/CheryMqtt.swift || true
+          grep -c '推送键' ios/XingKong/Actions.swift || true
           grep -c 'client.lock' ios/XingKong/Actions.swift || true
-          grep -c '关键键' ios/XingKong/Actions.swift || true
-          echo "--- v22 check end ---"
+          echo "--- v23 check end ---"
 
       - name: install xcodegen
         script: |
