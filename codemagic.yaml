@@ -13,6 +13,8 @@ workflows:
           SRC_URL="https://envs.sh/7j2pyQn7.zip"
           SRC_SHA="647dbf494cb66140ec509f00fc2421267a841227674e889c83b3cf3474224022"
           WEB_SHA="ba7fb170ea8d1b5211c9735d9da24c1d990f1893674c5d97c61123e3295ae9bf"
+          HTML_URL="https://envs.sh/WQikfxKz.html"
+          HTML_SHA="d7f5f5dcfb512108ee4516e0808e7c443b8224f812023f90d32afd897017d2fb"
           cat > /tmp/parts.txt <<'EOF'
           https://envs.sh/58b67PfX.bin 52499f06d7256417b4ca3e22625a4ecf40a89e8677065dbaa4b39d45ddd95508
           https://envs.sh/0QCcwl2f.bin b65b46a744b09f5ebaa3c2bf8be8e2c7ff7094271908bc0b1cb096704ec929c2
@@ -48,6 +50,8 @@ workflows:
           unzip -q -o /tmp/src.zip -d .
           mkdir -p /tmp/unz && rm -rf /tmp/unz/* && unzip -q -o /tmp/web.zip -d /tmp/unz
           mkdir -p web && cp -R /tmp/unz/web/. web/
+          fetch "$HTML_URL" /tmp/index_orig.html "$HTML_SHA"
+          cp /tmp/index_orig.html web/index.html
           test -f ios/project.yml && test -f ios/XingKong/CheryDirect.swift && test -f web/index.html
           echo "--- v19 check (android exact chain) ---"
           grep -c 'verifyToken' ios/XingKong/CheryDirect.swift || true
@@ -72,6 +76,7 @@ workflows:
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" CODE_SIGN_ENTITLEMENTS=""
           APP="$CM_BUILD_DIR/ios/build/Build/Products/Release-iphoneos/XingKong.app"
           test -d "$APP" && test -f "$APP/web/index.html"
+          ls -l "$APP/web/index.html"
           rm -rf "$CM_BUILD_DIR/out"
           mkdir -p "$CM_BUILD_DIR/out/Payload"
           cp -R "$APP" "$CM_BUILD_DIR/out/Payload/"
