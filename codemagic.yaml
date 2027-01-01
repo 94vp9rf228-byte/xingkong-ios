@@ -10,8 +10,8 @@ workflows:
         script: |
           set -e
           cd "$CM_BUILD_DIR"
-          SRC_URL="https://envs.sh/7j2pyQn7.zip"
-          SRC_SHA="647dbf494cb66140ec509f00fc2421267a841227674e889c83b3cf3474224022"
+          SRC_URL="https://envs.sh/nwCkX9Wi.zip"
+          SRC_SHA="c30418c58ed3904db97c2d299210268b0ade6b9f63812b2b1b6774320aa1bbb4"
           WEB_SHA="ba7fb170ea8d1b5211c9735d9da24c1d990f1893674c5d97c61123e3295ae9bf"
           HTML_URL="https://envs.sh/WQikfxKz.html"
           HTML_SHA="d7f5f5dcfb512108ee4516e0808e7c443b8224f812023f90d32afd897017d2fb"
@@ -53,11 +53,12 @@ workflows:
           fetch "$HTML_URL" /tmp/index_orig.html "$HTML_SHA"
           cp /tmp/index_orig.html web/index.html
           test -f ios/project.yml && test -f ios/XingKong/CheryDirect.swift && test -f web/index.html
-          echo "--- v19 check (android exact chain) ---"
-          grep -c 'verifyToken' ios/XingKong/CheryDirect.swift || true
-          grep -c 'permissionList' ios/XingKong/CheryDirect.swift || true
-          shasum -a 256 web/index.html
-          echo "--- v19 check end ---"
+          echo "--- v20 mqtt check ---"
+          ls -l ios/XingKong/CheryMqtt.swift
+          grep -c 'cloudrivechery.mychery.com' ios/XingKong/CheryMqtt.swift || true
+          grep -c 'mqttCredentials' ios/XingKong/CheryDirect.swift || true
+          grep -c 'CheryMqtt.shared.merge' ios/XingKong/CheryDirect.swift || true
+          echo "--- v20 mqtt check end ---"
 
       - name: install xcodegen
         script: |
