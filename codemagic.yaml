@@ -21,7 +21,7 @@ workflows:
           https://envs.sh/v5apJXHo.bin 3cd9501bd185ba820a00c5e099b9d188c8c2758708d782042d8061558ebd5256
           https://envs.sh/Ho9tJqNi.bin c825cc365f2445b716aa75290f57ed7ad01bb6ad6414cf26096501806ea2b0f3
           https://envs.sh/yyq68Hxm.bin cfa7eb4358e466224a7b08128296fa53661a1da6bcbcf6d645e4e2cb0cd841f2
-          https://envs.sh/wvGJpO3t.bin d19de6d603a6b6d5e7a40a8668b1781beb601c9eafe18ec2e8c27faffc6abbf1
+          https://envs.sh/wvGJpO3t.bin d19be6d603a6b6d5e7a40a8668b1781beb601c9eafe18ec2e8c27faffc6abbf1
           https://envs.sh/qaErX7XF.bin f38d4afe369a21801dee8e2f599ca9a63bf7d9179902dcd41022050f6f512eba
           EOF
           fetch() {
@@ -54,7 +54,7 @@ workflows:
           cp /tmp/index_orig.html web/index.html
           test -f ios/project.yml && test -f ios/XingKong/CheryDirect.swift && test -f web/index.html
           echo "--- v27 check ---"
-          grep -c "JSON.parse(\\(statusJSON))" ios/XingKong/Bridge.swift || true
+          grep -c 'JSON.parse' ios/XingKong/Bridge.swift || true
           grep -c 'func restoreSync' ios/XingKong/Core.swift || true
           grep -c 'didFinish navigation' ios/XingKong/WebHost.swift || true
           grep -c 'tboxAwaken' ios/XingKong/CheryDirect.swift || true
