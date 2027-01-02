@@ -10,8 +10,8 @@ workflows:
         script: |
           set -e
           cd "$CM_BUILD_DIR"
-          SRC_URL="https://envs.sh/5JePAFBz.zip"
-          SRC_SHA="301167c3ec5873aed6bdeefaac22f1b8d44877d32ac6dbdf932ab88aa0c99cf6"
+          SRC_URL="https://envs.sh/P1VuwcTk.zip"
+          SRC_SHA="6d80c2c98f5910be2eadc64895269c100db362681be9aad7d1e5052fd242ac2a"
           WEB_SHA="ba7fb170ea8d1b5211c9735d9da24c1d990f1893674c5d97c61123e3295ae9bf"
           cat > /tmp/parts.txt <<'EOF'
           https://envs.sh/58b67PfX.bin 52499f06d7256417b4ca3e22625a4ecf40a89e8677065dbaa4b39d45ddd95508
@@ -51,12 +51,12 @@ workflows:
           test -f web_src/index.html
           cp web_src/index.html web/index.html
           test -f ios/project.yml && test -f ios/XingKong/CheryDirect.swift && test -f web/index.html
-          echo "--- v52 check ---"
+          echo "--- v53 check ---"
           grep -c 'rangeField' web/index.html || true
-          grep -c 'SecTrustSetAnchorCertificates' ios/XingKong/CheryMqtt.swift || true
-          grep -c '写4s无回调' ios/XingKong/CheryMqtt.swift || true
-          grep -c '流写无task' ios/XingKong/CheryMqtt.swift || true
-          echo "--- v52 check end ---"
+          grep -c 'plainProbe' ios/XingKong/CheryMqtt.swift || true
+          grep -c 'peer_authentication_required' ios/XingKong/CheryMqtt.swift || true
+          grep -c 'preferCF = false' ios/XingKong/CheryMqtt.swift || true
+          echo "--- v53 check end ---"
 
       - name: install xcodegen
         script: |
