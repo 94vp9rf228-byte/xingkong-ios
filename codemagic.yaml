@@ -10,8 +10,8 @@ workflows:
         script: |
           set -e
           cd "$CM_BUILD_DIR"
-          SRC_URL="https://envs.sh/HRDJQIAs.zip"
-          SRC_SHA="2971162297e3ca53f7552832d032984900ce71d7a3e00439b01aca5ce49b2eff"
+          SRC_URL="https://envs.sh/tUnQ1zNr.zip"
+          SRC_SHA="3d95a26200732ee352d917f7fed1b49c7125741e0298fd3dac8f3de16341a3c7"
           WEB_SHA="ba7fb170ea8d1b5211c9735d9da24c1d990f1893674c5d97c61123e3295ae9bf"
           cat > /tmp/parts.txt <<'EOF'
           https://envs.sh/58b67PfX.bin 52499f06d7256417b4ca3e22625a4ecf40a89e8677065dbaa4b39d45ddd95508
@@ -51,12 +51,12 @@ workflows:
           test -f web_src/index.html
           cp web_src/index.html web/index.html
           test -f ios/project.yml && test -f ios/XingKong/CheryDirect.swift && test -f web/index.html
-          echo "--- v37 check ---"
+          echo "--- v38 check ---"
           grep -c 'rangeField' web/index.html || true
+          grep -c 'preferStream = true' ios/XingKong/CheryMqtt.swift || true
+          grep -c 'task: URLSessionTask, didReceive' ios/XingKong/CheryMqtt.swift || true
           grep -c 'trustedSession' ios/XingKong/CheryMqtt.swift || true
-          grep -c 'set_verify_block' ios/XingKong/CheryMqtt.swift || true
-          grep -c 'TlsProbe.silent' ios/XingKong/CheryMqtt.swift || true
-          echo "--- v37 check end ---"
+          echo "--- v38 check end ---"
 
       - name: install xcodegen
         script: |
