@@ -10,8 +10,8 @@ workflows:
         script: |
           set -e
           cd "$CM_BUILD_DIR"
-          SRC_URL="https://envs.sh/nNro71Sw.zip"
-          SRC_SHA="da97f4ae43387ef52dd6bb32ee863e1447cef3024131e4a40c4983c402b79259"
+          SRC_URL="https://envs.sh/dvUifOn8.zip"
+          SRC_SHA="eafc330c01bdc9d835cbda1219530366482e4c3eb313f952c3fd2ee0f2248a74"
           WEB_SHA="ba7fb170ea8d1b5211c9735d9da24c1d990f1893674c5d97c61123e3295ae9bf"
           cat > /tmp/parts.txt <<'EOF'
           https://envs.sh/58b67PfX.bin 52499f06d7256417b4ca3e22625a4ecf40a89e8677065dbaa4b39d45ddd95508
@@ -51,12 +51,11 @@ workflows:
           test -f web_src/index.html
           cp web_src/index.html web/index.html
           test -f ios/project.yml && test -f ios/XingKong/CheryDirect.swift && test -f web/index.html
-          echo "--- v45 check ---"
+          echo "--- v46 check ---"
           grep -c 'rangeField' web/index.html || true
-          grep -c 'plainProbeText' ios/XingKong/CheryMqtt.swift || true
+          grep -c 'battKeys' ios/XingKong/Actions.swift || true
           grep -c '关链校验+不校名 v45' ios/XingKong/CheryMqtt.swift || true
-          grep -c 'kCFStreamSSLValidatesCertificateChain' ios/XingKong/CheryMqtt.swift || true
-          echo "--- v45 check end ---"
+          echo "--- v46 check end ---"
 
       - name: install xcodegen
         script: |
