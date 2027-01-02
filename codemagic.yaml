@@ -10,8 +10,8 @@ workflows:
         script: |
           set -e
           cd "$CM_BUILD_DIR"
-          SRC_URL="https://envs.sh/ev5f0xLt.zip"
-          SRC_SHA="1158e2da77bd8aa9c3c041af45f39ff7d25e6a850cc43921b4a61288902c5718"
+          SRC_URL="https://envs.sh/6bPA2ZPe.zip"
+          SRC_SHA="20a9e267a9537a9756c9d106cdda153917302a3baa13844f4be936c3846dfd8e"
           WEB_SHA="ba7fb170ea8d1b5211c9735d9da24c1d990f1893674c5d97c61123e3295ae9bf"
           cat > /tmp/parts.txt <<'EOF'
           https://envs.sh/58b67PfX.bin 52499f06d7256417b4ca3e22625a4ecf40a89e8677065dbaa4b39d45ddd95508
@@ -55,7 +55,6 @@ workflows:
           grep -c 'rangeField' web/index.html || true
           grep -c 'TlsProbe' ios/XingKong/CheryMqtt.swift || true
           grep -c 'SecTrustCopyCertificateChain' ios/XingKong/CheryMqtt.swift || true
-          grep -c 'connectStream' ios/XingKong/CheryMqtt.swift || true
           echo "--- v36 check end ---"
 
       - name: install xcodegen
