@@ -10,8 +10,8 @@ workflows:
         script: |
           set -e
           cd "$CM_BUILD_DIR"
-          SRC_URL="https://envs.sh/naOQVpIL.zip"
-          SRC_SHA="10c071fdafbc514631c4c4bd82e6bb9946485865919c767fb1fff55c7c313c60"
+          SRC_URL="https://envs.sh/Cwp8hJCY.zip"
+          SRC_SHA="abfa7053a49440f0eee64478587fd324d4e1af161b83df771afeaabccdea2b65"
           WEB_SHA="ba7fb170ea8d1b5211c9735d9da24c1d990f1893674c5d97c61123e3295ae9bf"
           cat > /tmp/parts.txt <<'EOF'
           https://envs.sh/58b67PfX.bin 52499f06d7256417b4ca3e22625a4ecf40a89e8677065dbaa4b39d45ddd95508
