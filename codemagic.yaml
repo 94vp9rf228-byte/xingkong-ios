@@ -10,8 +10,8 @@ workflows:
         script: |
           set -e
           cd "$CM_BUILD_DIR"
-          SRC_URL="https://envs.sh/jWZRTWYF.zip"
-          SRC_SHA="b48f9e65c1c2aad42764ed5132d355de96d1504ab5ec1b72c66b201d37c94192"
+          SRC_URL="https://envs.sh/JCOIntWu.zip"
+          SRC_SHA="a9bb8ec1cb31a87f319b3ca2798e898f708e35f8b120651fb16516aa1a876d87"
           WEB_SHA="ba7fb170ea8d1b5211c9735d9da24c1d990f1893674c5d97c61123e3295ae9bf"
           cat > /tmp/parts.txt <<'EOF'
           https://envs.sh/58b67PfX.bin 52499f06d7256417b4ca3e22625a4ecf40a89e8677065dbaa4b39d45ddd95508
@@ -51,11 +51,11 @@ workflows:
           test -f web_src/index.html
           cp web_src/index.html web/index.html
           test -f ios/project.yml && test -f ios/XingKong/CheryDirect.swift && test -f web/index.html
-          echo "--- v41 check ---"
+          echo "--- v42 check ---"
           grep -c 'rangeField' web/index.html || true
-          grep -c 'CFStream 通道就绪' ios/XingKong/CheryMqtt.swift || true
-          grep -c 'CFStream 握手超时' ios/XingKong/CheryMqtt.swift || true
-          echo "--- v41 check end ---"
+          grep -c 'schedule(in: rl, forMode: .default)' ios/XingKong/CheryMqtt.swift || true
+          grep -c 'CFStream 未就绪' ios/XingKong/CheryMqtt.swift || true
+          echo "--- v42 check end ---"
 
       - name: install xcodegen
         script: |
