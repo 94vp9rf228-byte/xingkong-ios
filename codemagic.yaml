@@ -10,8 +10,8 @@ workflows:
         script: |
           set -e
           cd "$CM_BUILD_DIR"
-          SRC_URL="https://envs.sh/dvUifOn8.zip"
-          SRC_SHA="eafc330c01bdc9d835cbda1219530366482e4c3eb313f952c3fd2ee0f2248a74"
+          SRC_URL="https://envs.sh/ZAGH0Rlp.zip"
+          SRC_SHA="31c4c60c15c2a245d4dc54575066051c9142fe868df5200afbb7f8c92f6c1eee"
           WEB_SHA="ba7fb170ea8d1b5211c9735d9da24c1d990f1893674c5d97c61123e3295ae9bf"
           cat > /tmp/parts.txt <<'EOF'
           https://envs.sh/58b67PfX.bin 52499f06d7256417b4ca3e22625a4ecf40a89e8677065dbaa4b39d45ddd95508
@@ -51,11 +51,12 @@ workflows:
           test -f web_src/index.html
           cp web_src/index.html web/index.html
           test -f ios/project.yml && test -f ios/XingKong/CheryDirect.swift && test -f web/index.html
-          echo "--- v46 check ---"
+          echo "--- v47 check ---"
           grep -c 'rangeField' web/index.html || true
           grep -c 'battKeys' ios/XingKong/Actions.swift || true
-          grep -c '关链校验+不校名 v45' ios/XingKong/CheryMqtt.swift || true
-          echo "--- v46 check end ---"
+          grep -c '任意根+不校链+不校名 v47' ios/XingKong/CheryMqtt.swift || true
+          grep -c 'AllowsAnyRoot' ios/XingKong/CheryMqtt.swift || true
+          echo "--- v47 check end ---"
 
       - name: install xcodegen
         script: |
