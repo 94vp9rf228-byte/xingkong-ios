@@ -10,8 +10,8 @@ workflows:
         script: |
           set -e
           cd "$CM_BUILD_DIR"
-          SRC_URL="https://envs.sh/TP75JW4r.zip"
-          SRC_SHA="654837c65d89a337e0c75c6aa201a51bfda07b9dca9d78b3c7be291573c2784d"
+          SRC_URL="https://envs.sh/2CNWkRKH.zip"
+          SRC_SHA="08aaf3f1128567227fc59dbf4baaec7ea5f91d76581851ce044ebad67e7b9d8f"
           WEB_SHA="ba7fb170ea8d1b5211c9735d9da24c1d990f1893674c5d97c61123e3295ae9bf"
           HTML_URL="https://envs.sh/WQikfxKz.html"
           HTML_SHA="d7f5f5dcfb512108ee4516e0808e7c443b8224f812023f90d32afd897017d2fb"
@@ -53,12 +53,12 @@ workflows:
           fetch "$HTML_URL" /tmp/index_orig.html "$HTML_SHA"
           cp /tmp/index_orig.html web/index.html
           test -f ios/project.yml && test -f ios/XingKong/CheryDirect.swift && test -f web/index.html
-          echo "--- v32 check ---"
-          grep -c 'lastFail' ios/XingKong/CheryMqtt.swift || true
-          grep -c 'TCP/TLS' ios/XingKong/CheryMqtt.swift || true
+          echo "--- v33 check ---"
+          grep -c 'refreshPortProbe' ios/XingKong/CheryMqtt.swift || true
+          grep -c 'tcpReach' ios/XingKong/CheryMqtt.swift || true
+          grep -c '界面读数' ios/XingKong/Actions.swift || true
           grep -c 'renderProbe' ios/XingKong/Bridge.swift || true
-          grep -c 'lastRender' ios/XingKong/Actions.swift || true
-          echo "--- v32 check end ---"
+          echo "--- v33 check end ---"
 
       - name: install xcodegen
         script: |
