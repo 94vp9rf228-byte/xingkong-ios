@@ -10,8 +10,8 @@ workflows:
         script: |
           set -e
           cd "$CM_BUILD_DIR"
-          SRC_URL="https://envs.sh/vsR2P49A.zip"
-          SRC_SHA="ac01f236d090ce0c921c9d3ca7033d1eb225576d26133bb0c8a8e7674469f63f"
+          SRC_URL="https://envs.sh/2nPQPt9H.zip"
+          SRC_SHA="1e54a27a894873289e616a172a5fc07c3077cb04774d3930ad51ad664df0a5d6"
           WEB_SHA="ba7fb170ea8d1b5211c9735d9da24c1d990f1893674c5d97c61123e3295ae9bf"
           HTML_URL="https://envs.sh/WQikfxKz.html"
           HTML_SHA="d7f5f5dcfb512108ee4516e0808e7c443b8224f812023f90d32afd897017d2fb"
@@ -55,6 +55,7 @@ workflows:
           test -f ios/project.yml && test -f ios/XingKong/CheryDirect.swift && test -f web/index.html
           echo "--- v28 check ---"
           grep -c 'JSON.parse' ios/XingKong/Bridge.swift || true
+          grep -c 'xk_kc_' ios/XingKong/Keychain.swift || true
           grep -c 'func restoreSync' ios/XingKong/Core.swift || true
           grep -c 'didFinish navigation' ios/XingKong/WebHost.swift || true
           grep -c 'tboxAwaken' ios/XingKong/CheryDirect.swift || true
