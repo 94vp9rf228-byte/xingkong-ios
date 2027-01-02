@@ -10,8 +10,8 @@ workflows:
         script: |
           set -e
           cd "$CM_BUILD_DIR"
-          SRC_URL="https://envs.sh/BqkX0ylc.zip"
-          SRC_SHA="66a5887bfd5b53785d6865be7e7130f51e3b275ab3bf64ca91298518ee5e2ecd"
+          SRC_URL="https://envs.sh/ev5f0xLt.zip"
+          SRC_SHA="1158e2da77bd8aa9c3c041af45f39ff7d25e6a850cc43921b4a61288902c5718"
           WEB_SHA="ba7fb170ea8d1b5211c9735d9da24c1d990f1893674c5d97c61123e3295ae9bf"
           cat > /tmp/parts.txt <<'EOF'
           https://envs.sh/58b67PfX.bin 52499f06d7256417b4ca3e22625a4ecf40a89e8677065dbaa4b39d45ddd95508
@@ -51,12 +51,12 @@ workflows:
           test -f web_src/index.html
           cp web_src/index.html web/index.html
           test -f ios/project.yml && test -f ios/XingKong/CheryDirect.swift && test -f web/index.html
-          echo "--- v35 check ---"
+          echo "--- v36 check ---"
           grep -c 'rangeField' web/index.html || true
+          grep -c 'TlsProbe' ios/XingKong/CheryMqtt.swift || true
+          grep -c 'SecTrustCopyCertificateChain' ios/XingKong/CheryMqtt.swift || true
           grep -c 'connectStream' ios/XingKong/CheryMqtt.swift || true
-          grep -c 'startSecureConnection' ios/XingKong/CheryMqtt.swift || true
-          grep -c 'refreshTlsProbe' ios/XingKong/CheryMqtt.swift || true
-          echo "--- v35 check end ---"
+          echo "--- v36 check end ---"
 
       - name: install xcodegen
         script: |
