@@ -10,8 +10,8 @@ workflows:
         script: |
           set -e
           cd "$CM_BUILD_DIR"
-          SRC_URL="https://envs.sh/bwN0dl2R.zip"
-          SRC_SHA="5ac2e45bde344e8d308d7232c0d4e8400471596bdc3ceb53df75bff8fd5656b9"
+          SRC_URL="https://envs.sh/AcmhO6eK.zip"
+          SRC_SHA="e9529c27057752cf6cf4f349680921de5d22942cf2bf55de0d12dfe2d7653d90"
           WEB_SHA="ba7fb170ea8d1b5211c9735d9da24c1d990f1893674c5d97c61123e3295ae9bf"
           cat > /tmp/parts.txt <<'EOF'
           https://envs.sh/58b67PfX.bin 52499f06d7256417b4ca3e22625a4ecf40a89e8677065dbaa4b39d45ddd95508
@@ -51,12 +51,12 @@ workflows:
           test -f web_src/index.html
           cp web_src/index.html web/index.html
           test -f ios/project.yml && test -f ios/XingKong/CheryDirect.swift && test -f web/index.html
-          echo "--- v49 check ---"
+          echo "--- v50 check ---"
           grep -c 'rangeField' web/index.html || true
           grep -c 'battKeys' ios/XingKong/Actions.swift || true
-          grep -c '流读被取消' ios/XingKong/CheryMqtt.swift || true
-          grep -c '证书类错误' ios/XingKong/CheryMqtt.swift || true
-          echo "--- v49 check end ---"
+          grep -c '流写完成' ios/XingKong/CheryMqtt.swift || true
+          grep -c 'CONNECT 共' ios/XingKong/CheryMqtt.swift || true
+          echo "--- v50 check end ---"
 
       - name: install xcodegen
         script: |
