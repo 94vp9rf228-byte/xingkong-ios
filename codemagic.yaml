@@ -10,8 +10,8 @@ workflows:
         script: |
           set -e
           cd "$CM_BUILD_DIR"
-          SRC_URL="https://envs.sh/RMZJ9nBi.zip"
-          SRC_SHA="a8f4393af72395edefc82b316b04edcd4de1a2f255923eae0bf150ba77bde887"
+          SRC_URL="https://envs.sh/5nHCh48M.zip"
+          SRC_SHA="e213d62aaa81c8134de35b5ebbf31a85f7b040d8918a229384bc8f4aba20e764"
           WEB_SHA="ba7fb170ea8d1b5211c9735d9da24c1d990f1893674c5d97c61123e3295ae9bf"
           HTML_URL="https://envs.sh/WQikfxKz.html"
           HTML_SHA="d7f5f5dcfb512108ee4516e0808e7c443b8224f812023f90d32afd897017d2fb"
@@ -53,15 +53,13 @@ workflows:
           fetch "$HTML_URL" /tmp/index_orig.html "$HTML_SHA"
           cp /tmp/index_orig.html web/index.html
           test -f ios/project.yml && test -f ios/XingKong/CheryDirect.swift && test -f web/index.html
-          echo "--- v29 check ---"
+          echo "--- v30 check ---"
           grep -c 'JSON.parse' ios/XingKong/Bridge.swift || true
           grep -c 'xk_kc_' ios/XingKong/Keychain.swift || true
-          grep -c 'building' ios/XingKong/CheryMqtt.swift || true
-          grep -c 'lastError' ios/XingKong/CheryMqtt.swift || true
-          grep -c 'func restoreSync' ios/XingKong/Core.swift || true
-          grep -c 'didFinish navigation' ios/XingKong/WebHost.swift || true
-          grep -c 'tboxAwaken' ios/XingKong/CheryDirect.swift || true
-          echo "--- v29 check end ---"
+          grep -c 'armAck' ios/XingKong/CheryMqtt.swift || true
+          grep -c 'noteStage' ios/XingKong/CheryMqtt.swift || true
+          grep -c 'TLSv12' ios/XingKong/CheryMqtt.swift || true
+          echo "--- v30 check end ---"
 
       - name: install xcodegen
         script: |
